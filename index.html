@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="description" content="بطاقة تهنئة بعيد الأضحى المبارك" />
+  <meta property="og:title" content="عيد أضحى مبارك" />
+  <meta property="og:description" content="أرسل تهانيك بمناسبة عيد الأضحى المبارك" />
+  <title>عيد أضحى مبارك | عبد المجيد باسم بري</title>
+
+  <!-- Google Fonts Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --gold-primary: #c9a84c;
+      --gold-light: #f0c96e;
+      --gold-dark: #8b6914;
+      --gold-shimmer: #ffe08a;
+      --bg-deep: #050810;
+      --bg-mid: #080d1a;
+      --bg-card: rgba(10, 18, 40, 0.55);
+      --text-white: #f5f0e8;
+      --text-gold: #e8c97a;
+      --text-muted: rgba(245, 240, 232, 0.6);
+      --glass-border: rgba(201, 168, 76, 0.25);
+      --glass-shine: rgba(255, 224, 138, 0.08);
+      --accent-green: #2d8a5e;
+      --accent-teal: #1a6e7a;
+      --font-arabic: 'Tajawal', 'Cairo', sans-serif;
+      --font-amiri: 'Amiri', serif;
+      --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-arabic);
+      background: var(--bg-deep);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    .cursor-dot {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--gold-light);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(201, 168, 76, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s var(--transition-smooth),
+                  width 0.3s, height 0.3s, border-color 0.3s;
+    }
+
+    body:hover .cursor-dot { opacity: 1; }
+
+    @media (hover: none) {
+      .cursor-dot, .cursor-ring { display: none; }
+      body { cursor: auto; }
+    }
+
+    /* ============================================================
+       LOADING SCREEN
+    ============================================================ */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .loader-crescent {
+      position: relative;
+      width: 80px; height: 80px;
+    }
+
+    .loader-crescent svg {
+      animation: rotateCrescent 2s linear infinite;
+      filter: drop-shadow(0 0 12px var(--gold-primary));
+    }
+
+    @keyframes rotateCrescent {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-family: var(--font-amiri);
+      font-size: 1.4rem;
+      color: var(--text-gold);
+      letter-spacing: 0.1em;
+      opacity: 0;
+      animation: fadeInOut 2s ease-in-out infinite 0.5s;
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .loader-bar-wrap {
+      width: 200px;
+      height: 2px;
+      background: rgba(201, 168, 76, 0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-shimmer), var(--gold-dark));
+      background-size: 200% 100%;
+      border-radius: 2px;
+      animation: loadProgress 2.2s var(--transition-smooth) forwards,
+                 shimmerBar 1.2s linear infinite;
+    }
+
+    @keyframes loadProgress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes shimmerBar {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* ============================================================
+       THREE.JS CANVAS (Background)
+    ============================================================ */
+    #three-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       FIREWORKS CANVAS
+    ============================================================ */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       AMBIENT GLOW LAYERS
+    ============================================================ */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+
+    .glow-orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(45, 138, 94, 0.18) 0%, transparent 70%);
+      top: -200px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .glow-orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.12) 0%, transparent 70%);
+      bottom: -150px; right: -80px;
+      animation-delay: -4s;
+    }
+
+    .glow-orb-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(26, 110, 122, 0.15) 0%, transparent 70%);
+      top: 40%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -8s;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { opacity: 0.7; transform: translate(0, 0) scale(1); }
+      33% { opacity: 1; transform: translate(30px, -40px) scale(1.1); }
+      66% { opacity: 0.5; transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ============================================================
+       MAIN LAYOUT
+    ============================================================ */
+    #app {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+    }
+
+    /* ============================================================
+       MAIN CARD — GLASSMORPHISM
+    ============================================================ */
+    .card-scene {
+      perspective: 1200px;
+      perspective-origin: 50% 50%;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.08s linear;
+      will-change: transform;
+    }
+
+    .eid-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 56px 52px 48px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(201, 168, 76, 0.08),
+        0 8px 40px rgba(0, 0, 0, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 224, 138, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Card inner shine */
+    .eid-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 224, 138, 0.06) 0%,
+        transparent 40%,
+        transparent 60%,
+        rgba(201, 168, 76, 0.04) 100%
+      );
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Animated border glow */
+    .eid-card::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 29px;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(201, 168, 76, 0.5),
+        rgba(201, 168, 76, 0.05),
+        rgba(45, 138, 94, 0.4),
+        rgba(201, 168, 76, 0.05),
+        rgba(201, 168, 76, 0.5)
+      );
+      background-size: 400% 400%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box,
+                    linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: borderRotate 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes borderRotate {
+      from { background-position: 0% 50%; }
+      to { background-position: 400% 50%; }
+    }
+
+    /* ============================================================
+       CARD — ISLAMIC ORNAMENT TOP
+    ============================================================ */
+    .card-ornament-top {
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg,
+        transparent,
+        var(--gold-dark) 20%,
+        var(--gold-shimmer) 50%,
+        var(--gold-dark) 80%,
+        transparent);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* ============================================================
+       CRESCENT & STAR (SVG)
+    ============================================================ */
+    .crescent-container {
+      position: relative;
+      width: 120px; height: 120px;
+      margin: 0 auto 16px;
+      filter: drop-shadow(0 0 20px rgba(201, 168, 76, 0.7));
+      animation: floatCrescent 5s ease-in-out infinite;
+    }
+
+    @keyframes floatCrescent {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .crescent-container svg {
+      width: 100%; height: 100%;
+    }
+
+    /* ============================================================
+       CARD TEXT ELEMENTS
+    ============================================================ */
+    .eid-label {
+      font-family: var(--font-amiri);
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      color: var(--gold-light);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-bottom: 12px;
+    }
+
+    .eid-title {
+      font-family: var(--font-amiri);
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: linear-gradient(
+        135deg,
+        var(--text-white) 0%,
+        var(--gold-shimmer) 40%,
+        var(--text-white) 60%,
+        var(--gold-light) 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleShimmer 4s linear infinite;
+    }
+
+    @keyframes titleShimmer {
+      from { background-position: 0% center; }
+      to { background-position: 200% center; }
+    }
+
+    .eid-subtitle {
+      font-family: var(--font-amiri);
+      font-size: clamp(1.2rem, 3vw, 1.9rem);
+      color: var(--gold-light);
+      font-style: italic;
+      margin-bottom: 28px;
+      opacity: 0.9;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0 auto 28px;
+      max-width: 420px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+    }
+
+    .divider-star {
+      color: var(--gold-shimmer);
+      font-size: 1rem;
+      filter: drop-shadow(0 0 6px var(--gold-primary));
+      animation: starPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+    }
+
+    /* Message */
+    .eid-message {
+      font-family: var(--font-arabic);
+      font-size: clamp(0.95rem, 2.2vw, 1.18rem);
+      color: var(--text-muted);
+      line-height: 2;
+      max-width: 560px;
+      margin: 0 auto 28px;
+      font-weight: 300;
+    }
+
+    /* Personalized name */
+    .eid-personal-name {
+      font-family: var(--font-amiri);
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      color: var(--gold-shimmer);
+      font-style: italic;
+      margin-bottom: 28px;
+      display: none;
+      filter: drop-shadow(0 0 8px rgba(201, 168, 76, 0.4));
+    }
+
+    /* Sender block */
+    .sender-block {
+      position: relative;
+      display: inline-block;
+      padding: 18px 40px;
+      border-radius: 100px;
+      background: linear-gradient(
+        135deg,
+        rgba(201, 168, 76, 0.1),
+        rgba(45, 138, 94, 0.08)
+      );
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      backdrop-filter: blur(10px);
+      margin-top: 4px;
+    }
+
+    .sender-label {
+      font-family: var(--font-arabic);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .sender-name {
+      font-family: var(--font-amiri);
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-shimmer), var(--gold-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.05em;
+    }
+
+    /* ============================================================
+       ISLAMIC PATTERN CORNERS
+    ============================================================ */
+    .corner-ornament {
+      position: absolute;
+      width: 56px; height: 56px;
+      opacity: 0.35;
+    }
+
+    .corner-ornament.top-right { top: 16px; right: 16px; }
+    .corner-ornament.top-left { top: 16px; left: 16px; transform: scaleX(-1); }
+    .corner-ornament.bottom-right { bottom: 16px; right: 16px; transform: scaleY(-1); }
+    .corner-ornament.bottom-left { bottom: 16px; left: 16px; transform: scale(-1); }
+
+    /* ============================================================
+       FLOATING PARTICLES CANVAS
+    ============================================================ */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       AUDIO CONTROL
+    ============================================================ */
+    .audio-btn {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      z-index: 100;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: rgba(201, 168, 76, 0.12);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      backdrop-filter: blur(16px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s var(--transition-spring);
+      color: var(--gold-light);
+      font-size: 1.2rem;
+    }
+
+    .audio-btn:hover {
+      background: rgba(201, 168, 76, 0.22);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(201, 168, 76, 0.3);
+    }
+
+    .audio-btn.playing {
+      animation: audioGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes audioGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(201, 168, 76, 0.3); }
+      50% { box-shadow: 0 0 28px rgba(201, 168, 76, 0.6); }
+    }
+
+    /* ============================================================
+       SHARE BUTTON
+    ============================================================ */
+    .share-btn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 100;
+      padding: 14px 26px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-arabic);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--bg-deep);
+      letter-spacing: 0.05em;
+      transition: all 0.3s var(--transition-spring);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(201, 168, 76, 0.3);
+    }
+
+    .share-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201, 168, 76, 0.5);
+    }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      right: 28px;
+      z-index: 200;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: rgba(10, 18, 40, 0.9);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      backdrop-filter: blur(16px);
+      font-family: var(--font-arabic);
+      font-size: 0.85rem;
+      color: var(--text-gold);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       STARS LAYER
+    ============================================================ */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite;
+      opacity: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: var(--max-op, 0.8); transform: scale(1); }
+    }
+
+    /* ============================================================
+       BISMILLAH HEADER
+    ============================================================ */
+    .bismillah {
+      font-family: var(--font-amiri);
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: var(--gold-primary);
+      text-align: center;
+      margin-bottom: 20px;
+      opacity: 0.7;
+      letter-spacing: 0.08em;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 640px) {
+      .eid-card {
+        padding: 40px 24px 36px;
+        border-radius: 20px;
+      }
+
+      .crescent-container {
+        width: 88px; height: 88px;
+      }
+
+      .sender-block {
+        padding: 14px 28px;
+      }
+
+      .share-btn span.btn-text { display: none; }
+    }
+
+    @media (max-width: 380px) {
+      .eid-card {
+        padding: 32px 18px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       LOADING SCREEN
+  ============================================================ -->
+  <div id="loading-screen" aria-label="جارٍ التحميل">
+    <div class="loader-crescent">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Crescent -->
+        <path d="M40 10 A30 30 0 1 1 10 40 A22 22 0 1 0 40 10 Z"
+              fill="url(#crescentGrad)" />
+        <!-- Star -->
+        <polygon points="60,20 62,26 68,26 63,30 65,36 60,32 55,36 57,30 52,26 58,26"
+                 fill="#ffe08a" opacity="0.9" />
+        <defs>
+          <linearGradient id="crescentGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0c96e"/>
+            <stop offset="100%" stop-color="#c9a84c"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="loader-text">بسم الله الرحمن الرحيم</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       THREE.JS BACKGROUND
+  ============================================================ -->
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       PARTICLES
+  ============================================================ -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       FIREWORKS
+  ============================================================ -->
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       AMBIENT GLOW
+  ============================================================ -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+  </div>
+
+  <!-- ============================================================
+       STARS
+  ============================================================ -->
+  <div class="stars-layer" id="stars-layer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MAIN APP
+  ============================================================ -->
+  <main id="app" role="main">
+    <div class="card-scene">
+      <div class="card-3d" id="card3d">
+        <article class="eid-card" id="eid-card">
+
+          <!-- Top gradient bar -->
+          <div class="card-ornament-top"></div>
+
+          <!-- Corner ornaments -->
+          <svg class="corner-ornament top-right" viewBox="0 0 56 56" fill="none">
+            <path d="M2 2 L28 2 L28 8 Q20 8 20 16 L20 28 L14 28 Q14 20 6 20 L2 20 Z"
+                  fill="url(#g1)" opacity="0.9"/>
+            <circle cx="28" cy="28" r="4" fill="#f0c96e" opacity="0.6"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0c96e"/>
+                <stop offset="100%" stop-color="#8b6914"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <svg class="corner-ornament top-left" viewBox="0 0 56 56" fill="none">
+            <path d="M2 2 L28 2 L28 8 Q20 8 20 16 L20 28 L14 28 Q14 20 6 20 L2 20 Z"
+                  fill="url(#g2)" opacity="0.9"/>
+            <circle cx="28" cy="28" r="4" fill="#f0c96e" opacity="0.6"/>
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0c96e"/>
+                <stop offset="100%" stop-color="#8b6914"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <svg class="corner-ornament bottom-right" viewBox="0 0 56 56" fill="none">
+            <path d="M2 2 L28 2 L28 8 Q20 8 20 16 L20 28 L14 28 Q14 20 6 20 L2 20 Z"
+                  fill="url(#g3)" opacity="0.9"/>
+            <circle cx="28" cy="28" r="4" fill="#f0c96e" opacity="0.6"/>
+            <defs>
+              <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0c96e"/>
+                <stop offset="100%" stop-color="#8b6914"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <svg class="corner-ornament bottom-left" viewBox="0 0 56 56" fill="none">
+            <path d="M2 2 L28 2 L28 8 Q20 8 20 16 L20 28 L14 28 Q14 20 6 20 L2 20 Z"
+                  fill="url(#g4)" opacity="0.9"/>
+            <circle cx="28" cy="28" r="4" fill="#f0c96e" opacity="0.6"/>
+            <defs>
+              <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0c96e"/>
+                <stop offset="100%" stop-color="#8b6914"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <!-- Bismillah -->
+          <p class="bismillah" id="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+
+          <!-- Crescent SVG -->
+          <div class="crescent-container" id="crescent" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="moonGrad" cx="40%" cy="40%">
+                  <stop offset="0%" stop-color="#ffe08a"/>
+                  <stop offset="60%" stop-color="#c9a84c"/>
+                  <stop offset="100%" stop-color="#8b6914"/>
+                </radialGradient>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Moon glow ring -->
+              <circle cx="60" cy="55" r="32" fill="rgba(201,168,76,0.08)"/>
+              <!-- Main crescent -->
+              <path d="M60 28 A27 27 0 1 1 38 70 A18 18 0 1 0 60 28 Z"
+                    fill="url(#moonGrad)" filter="url(#glow)"/>
+              <!-- Star -->
+              <g transform="translate(82,30) rotate(15)">
+                <polygon points="0,-9 2,-3 8,-3 3,1 5,7 0,3 -5,7 -3,1 -8,-3 -2,-3"
+                         fill="#ffe08a" opacity="0.95" filter="url(#glow)"/>
+              </g>
+              <!-- Small stars -->
+              <circle cx="30" cy="35" r="2" fill="#ffe08a" opacity="0.6"/>
+              <circle cx="92" cy="55" r="1.5" fill="#ffe08a" opacity="0.5"/>
+              <circle cx="25" cy="75" r="1.5" fill="#ffe08a" opacity="0.4"/>
+            </svg>
+          </div>
+
+          <!-- Label -->
+          <p class="eid-label" id="eid-label">✦ تهنئة بمناسبة ✦</p>
+
+          <!-- Main Title -->
+          <h1 class="eid-title" id="eid-title">عيد أضحى مبارك</h1>
+          <h2 class="eid-subtitle" id="eid-subtitle">وعيد سعيد</h2>
+
+          <!-- Divider -->
+          <div class="divider" aria-hidden="true">
+            <div class="divider-line"></div>
+            <span class="divider-star">✦</span>
+            <div class="divider-line"></div>
+          </div>
+
+          <!-- Personalized greeting (shown if ?name= param present) -->
+          <p class="eid-personal-name" id="personal-name"></p>
+
+          <!-- Message -->
+          <p class="eid-message" id="eid-message">
+            تقبّل الله منا ومنكم صالح الأعمال،
+            وجعل هذا العيد المبارك يوم سرور وفرح لكم
+            وللأمة الإسلامية جمعاء.
+            كل عام وأنتم بخير وعافية.
+          </p>
+
+          <!-- Sender -->
+          <div class="sender-block" id="sender-block">
+            <span class="sender-label">إهداء من</span>
+            <span class="sender-name">عبد المجيد باسم بري</span>
+          </div>
+
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       AUDIO CONTROL
+  ============================================================ -->
+  <button class="audio-btn" id="audio-btn" aria-label="تشغيل الموسيقى" title="تشغيل / إيقاف الموسيقى">
+    🔇
+  </button>
+
+  <!-- ============================================================
+       SHARE BUTTON
+  ============================================================ -->
+  <button class="share-btn" id="share-btn" aria-label="مشاركة البطاقة">
+    <span>🔗</span>
+    <span class="btn-text">مشاركة البطاقة</span>
+  </button>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert">✓ تم نسخ الرابط!</div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       AUDIO (Web Audio API generated)
+  ============================================================ -->
+  <script>
+  /* ============================================================
+     APP.JS — Inline for single-file deployment
+  ============================================================ */
+
+  /* ---------- Utility ---------- */
+  const $ = id => document.getElementById(id);
+  const qs = s => document.querySelector(s);
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- URL Params ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const recipientName = params.get('name') || params.get('to') || null;
+
+  if (recipientName) {
+    const el = $('personal-name');
+    el.textContent = `عيد أضحى مبارك يا ${recipientName}`;
+    el.style.display = 'block';
+  }
+
+  /* ============================================================
+     LOADING SCREEN
+  ============================================================ */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      gsap.to('#loading-screen', {
+        opacity: 0,
+        duration: 1,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          $('loading-screen').style.display = 'none';
+          initApp();
+        }
+      });
+    }, 2400);
+  });
+
+  /* ============================================================
+     STARS
+  ============================================================ */
+  function generateStars() {
+    const layer = $('stars-layer');
+    const count = window.innerWidth < 600 ? 60 : 120;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = rand(1, 3);
+      s.style.cssText = `
+        left:${rand(0,100)}%;
+        top:${rand(0,100)}%;
+        width:${size}px;
+        height:${size}px;
+        --dur:${rand(2,6)}s;
+        --max-op:${rand(0.3,0.9)};
+        animation-delay:${rand(0,6)}s;
+      `;
+      layer.appendChild(s);
+    }
+  }
+  generateStars();
+
+  /* ============================================================
+     THREE.JS — BACKGROUND PARTICLES & GEOMETRY
+  ============================================================ */
+  function initThree() {
+    const canvas = $('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.z = 50;
+
+    /* Floating dust particles */
+    const dustGeo = new THREE.BufferGeometry();
+    const dustCount = window.innerWidth < 600 ? 400 : 900;
+    const positions = new Float32Array(dustCount * 3);
+    const colors = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      positions[i*3]   = rand(-80, 80);
+      positions[i*3+1] = rand(-50, 50);
+      positions[i*3+2] = rand(-40, 20);
+      // Gold/green palette
+      const t = Math.random();
+      colors[i*3]   = 0.5 + 0.5*t;
+      colors[i*3+1] = 0.4 + 0.3*(1-t);
+      colors[i*3+2] = 0.1 + 0.2*t;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    dustGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.18,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    /* Subtle mesh lines (Islamic pattern) */
+    function addLine(x1,y1,z1, x2,y2,z2, color=0x8b6914, opacity=0.12) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(
+        new Float32Array([x1,y1,z1, x2,y2,z2]), 3
+      ));
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+      scene.add(new THREE.Line(geo, mat));
+    }
+
+    /* Octagon grid lines for atmosphere */
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      addLine(0,0,-30, Math.cos(a)*60, Math.sin(a)*40, -30, 0xc9a84c, 0.06);
+    }
+
+    /* Ambient light rings */
+    for (let r = 10; r <= 50; r += 10) {
+      const pts = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = (i/64)*Math.PI*2;
+        pts.push(new THREE.Vector3(Math.cos(a)*r, Math.sin(a)*r*0.6, -30));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({ color: 0x2d8a5e, transparent: true, opacity: 0.04 });
+      scene.add(new THREE.Line(geo, mat));
+    }
+
+    /* Animation */
+    let time = 0;
+    const posArr = dustGeo.attributes.position.array;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.003;
+
+      /* Rotate + drift dust */
+      dust.rotation.y = time * 0.05;
+      dust.rotation.x = Math.sin(time * 0.03) * 0.08;
+
+      /* Subtle wave on particles */
+      for (let i = 0; i < dustCount; i++) {
+        posArr[i*3+1] += Math.sin(time + i * 0.3) * 0.003;
+        posArr[i*3]   += Math.cos(time * 0.7 + i * 0.2) * 0.002;
+        /* Wrap around */
+        if (posArr[i*3+1] > 55) posArr[i*3+1] = -55;
+        if (posArr[i*3]   > 85) posArr[i*3]   = -85;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+
+      camera.position.x = Math.sin(time * 0.15) * 3;
+      camera.position.y = Math.cos(time * 0.12) * 1.5;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    /* Resize */
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  /* ============================================================
+     PARTICLE SYSTEM (Canvas 2D — floating light orbs)
+  ============================================================ */
+  function initParticles() {
+    const canvas = $('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width  = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    const count = W < 600 ? 30 : 60;
+    const particles = Array.from({length: count}, () => ({
+      x: rand(0, W), y: rand(0, H),
+      vx: rand(-0.3, 0.3), vy: rand(-0.5, -0.1),
+      r: rand(1.5, 5),
+      alpha: rand(0.1, 0.5),
+      hue: rand(40, 60), // gold range
+      life: rand(0, Math.PI * 2)
+    }));
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => {
+        p.life += 0.015;
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.life) * 0.2;
+        p.alpha = 0.2 + Math.sin(p.life) * 0.15;
+
+        if (p.y < -10) { p.y = H + 10; p.x = rand(0, W); }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2);
+        grad.addColorStop(0, `hsla(${p.hue}, 80%, 70%, ${p.alpha})`);
+        grad.addColorStop(1, `hsla(${p.hue}, 80%, 70%, 0)`);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    window.addEventListener('resize', () => {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+  }
+
+  /* ============================================================
+     FIREWORKS (Canvas 2D)
+  ============================================================ */
+  function initFireworks() {
+    const canvas = $('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width  = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    const COLORS = [
+      '#ffe08a','#f0c96e','#c9a84c',
+      '#2d8a5e','#4ecdc4','#1a6e7a',
+      '#ff9a3c','#ff6b6b','#ffffff'
+    ];
+
+    class Spark {
+      constructor(x, y, color) {
+        this.x = x; this.y = y;
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(1.5, 6);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.color = color;
+        this.r = rand(1.5, 3.5);
+        this.gravity = 0.07;
+        this.decay = rand(0.012, 0.022);
+        this.trail = [];
+      }
+      update() {
+        this.trail.push({x: this.x, y: this.y, a: this.alpha});
+        if (this.trail.length > 8) this.trail.shift();
+        this.vx *= 0.97;
+        this.vy *= 0.97;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+        return this.alpha > 0;
+      }
+      draw() {
+        /* Trail */
+        this.trail.forEach((t, i) => {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, this.r * (i/this.trail.length), 0, Math.PI*2);
+          ctx.fillStyle = this.color.replace(')', `,${t.a * 0.3})`).replace('rgb','rgba').replace('#','');
+          ctx.globalAlpha = t.a * 0.3 * (i / this.trail.length);
+          ctx.fill();
+        });
+        /* Spark */
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = this.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    class Firework {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = rand(W * 0.15, W * 0.85);
+        this.y = H + 10;
+        this.tx = rand(W * 0.1, W * 0.9);
+        this.ty = rand(H * 0.05, H * 0.55);
+        const speed = rand(8, 14);
+        const dist = Math.hypot(this.tx - this.x, this.ty - this.y);
+        this.vx = ((this.tx - this.x) / dist) * speed;
+        this.vy = ((this.ty - this.y) / dist) * speed;
+        this.color = COLORS[Math.floor(rand(0, COLORS.length))];
+        this.exploded = false;
+        this.sparks = [];
+        this.trail = [];
+        this.alive = true;
+      }
+      update() {
+        if (!this.exploded) {
+          this.trail.push({x: this.x, y: this.y});
+          if (this.trail.length > 12) this.trail.shift();
+          this.x += this.vx;
+          this.y += this.vy;
+          if (Math.hypot(this.x - this.tx, this.y - this.ty) < 12) {
+            this.explode();
+          }
+        } else {
+          this.sparks = this.sparks.filter(s => s.update());
+          if (this.sparks.length === 0) this.alive = false;
+        }
+      }
+      explode() {
+        this.exploded = true;
+        const count = Math.floor(rand(60, 120));
+        for (let i = 0; i < count; i++) {
+          this.sparks.push(new Spark(this.x, this.y, this.color));
+        }
+      }
+      draw() {
+        if (!this.exploded) {
+          /* Trail */
+          this.trail.forEach((t, i) => {
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, 2.5 * (i/this.trail.length), 0, Math.PI*2);
+            ctx.fillStyle = this.color;
+            ctx.globalAlpha = (i/this.trail.length) * 0.6;
+            ctx.fill();
+          });
+          /* Head */
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff';
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          this.sparks.forEach(s => s.draw());
+        }
+      }
+    }
+
+    const fireworks = [];
+    let nextLaunch = 0;
+    let fireworksRunning = true;
+
+    function launchFirework() {
+      fireworks.push(new Firework());
+    }
+
+    /* Initial burst */
+    function burstLaunch(n) {
+      for (let i = 0; i < n; i++) {
+        setTimeout(launchFirework, i * 200);
+      }
+    }
+
+    setTimeout(() => burstLaunch(5), 3200);
+    setTimeout(() => burstLaunch(3), 6000);
+
+    function animateFireworks(ts) {
+      requestAnimationFrame(animateFireworks);
+      ctx.fillStyle = 'rgba(5,8,16,0.18)';
+      ctx.fillRect(0, 0, W, H);
+
+      /* Auto-launch */
+      if (ts > nextLaunch && fireworks.length < 8) {
+        launchFirework();
+        nextLaunch = ts + rand(1800, 3500);
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update();
+        fireworks[i].draw();
+        if (!fireworks[i].alive) fireworks.splice(i, 1);
+      }
+    }
+    requestAnimationFrame(animateFireworks);
+
+    window.addEventListener('resize', () => {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+
+    /* Click to launch extra firework */
+    document.addEventListener('click', e => {
+      if (e.target.closest('button') || e.target.closest('.eid-card')) return;
+      const fw = new Firework();
+      fw.tx = e.clientX;
+      fw.ty = e.clientY;
+      fireworks.push(fw);
+    });
+  }
+
+  /* ============================================================
+     3D CARD TILT (Mouse / Gyro)
+  ============================================================ */
+  function initCardTilt() {
+    const scene = qs('.card-scene');
+    const card3d = $('card3d');
+    if (!scene || !card3d) return;
+
+    let targetX = 0, targetY = 0;
+    let currentX = 0, currentY = 0;
+
+    function applyTilt() {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+      card3d.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg)`;
+      requestAnimationFrame(applyTilt);
+    }
+    applyTilt();
+
+    /* Mouse tilt */
+    document.addEventListener('mousemove', e => {
+      const rect = scene.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top  + rect.height / 2;
+      targetX = ((e.clientX - cx) / (window.innerWidth  / 2)) * 10;
+      targetY = ((e.clientY - cy) / (window.innerHeight / 2)) * -8;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      targetX = 0; targetY = 0;
+    });
+
+    /* Touch tilt */
+    document.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      targetX = ((t.clientX - window.innerWidth  / 2) / (window.innerWidth  / 2)) * 8;
+      targetY = ((t.clientY - window.innerHeight / 2) / (window.innerHeight / 2)) * -6;
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      targetX = 0; targetY = 0;
+    });
+
+    /* Gyroscope */
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', e => {
+        targetX = clamp(e.gamma / 5, -12, 12);
+        targetY = clamp(e.beta  / 8, -10, 10);
+      });
+    }
+  }
+
+  /* ============================================================
+     CUSTOM CURSOR
+  ============================================================ */
+  function initCursor() {
+    const dot  = $('cursor-dot');
+    const ring = $('cursor-ring');
+    if (!dot || !ring) return;
+
+    let mx = -100, my = -100;
+    let rx = -100, ry = -100;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px';
+      dot.style.top  = my + 'px';
+    });
+
+    function movRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(movRing);
+    }
+    movRing();
+
+    /* Scale on hover interactive elements */
+    document.querySelectorAll('button, a, .eid-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = ring.style.height = '60px';
+        ring.style.borderColor = 'rgba(201,168,76,0.9)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(201,168,76,0.6)';
+      });
+    });
+  }
+
+  /* ============================================================
+     AUDIO — Web Audio API (generative ambient)
+  ============================================================ */
+  function initAudio() {
+    let ctx, running = false;
+    let osc1, osc2, osc3, gainNode;
+    const btn = $('audio-btn');
+
+    function buildAudio() {
+      if (ctx) return;
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0;
+      gainNode.connect(ctx.destination);
+
+      /* Pentatonic tones — peaceful oud-like */
+      const freqs = [220, 293.66, 329.63, 440, 587.33];
+      function makeOsc(freq, type='sine', vol=0.06) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = vol;
+        o.connect(g);
+        g.connect(gainNode);
+        o.start();
+        return { osc: o, gain: g };
+      }
+
+      /* Drone */
+      const {osc: d1} = makeOsc(110, 'sine', 0.08);
+      const {osc: d2} = makeOsc(110.5, 'sine', 0.04);
+
+      /* Melody sequence */
+      let step = 0;
+      setInterval(() => {
+        if (!running) return;
+        const f = freqs[step % freqs.length];
+        const n = ctx.createOscillator();
+        const g = ctx.createGain();
+        n.type = 'triangle';
+        n.frequency.value = f;
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.2);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        n.connect(g);
+        g.connect(gainNode);
+        n.start(ctx.currentTime);
+        n.stop(ctx.currentTime + 1.4);
+        step++;
+      }, 900);
+    }
+
+    btn.addEventListener('click', () => {
+      buildAudio();
+      if (ctx.state === 'suspended') ctx.resume();
+      running = !running;
+      if (running) {
+        gainNode.gain.linearRampToValueAtTime(1, ctx.currentTime + 1);
+        btn.textContent = '🔊';
+        btn.classList.add('playing');
+        btn.setAttribute('aria-label', 'إيقاف الموسيقى');
+      } else {
+        gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
+        btn.textContent = '🔇';
+        btn.classList.remove('playing');
+        btn.setAttribute('aria-label', 'تشغيل الموسيقى');
+      }
+    });
+  }
+
+  /* ============================================================
+     SHARE FUNCTIONALITY
+  ============================================================ */
+  function initShare() {
+    const btn   = $('share-btn');
+    const toast = $('toast');
+    const url   = window.location.href;
+
+    btn.addEventListener('click', async () => {
+      /* Try native share (mobile) */
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'عيد أضحى مبارك',
+            text: 'تهنئة بمناسبة عيد الأضحى المبارك من عبد المجيد باسم بري',
+            url
+          });
+          return;
+        } catch {}
+      }
+      /* Fallback: copy to clipboard */
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  }
+
+  /* ============================================================
+     GSAP ENTRANCE ANIMATIONS
+  ============================================================ */
+  function initAnimations() {
+    gsap.registerPlugin();
+
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    tl.to('#app', { opacity: 1, duration: 0.01 })
+      .from('#bismillah',    { opacity: 0, y: -20, duration: 0.8 }, 0.1)
+      .from('#crescent',     { opacity: 0, y: -40, scale: 0.5, rotation: -30, duration: 1.2, ease: 'back.out(1.8)' }, 0.2)
+      .from('#eid-label',    { opacity: 0, y: 20, duration: 0.7 }, 0.7)
+      .from('#eid-title',    { opacity: 0, y: 30, duration: 0.9, ease: 'power4.out' }, 0.85)
+      .from('#eid-subtitle', { opacity: 0, y: 20, duration: 0.7 }, 1.1)
+      .from('.divider',      { scaleX: 0, opacity: 0, duration: 0.8, transformOrigin: 'center' }, 1.3)
+      .from('#personal-name',{ opacity: 0, y: 16, duration: 0.7 }, 1.45)
+      .from('#eid-message',  { opacity: 0, y: 24, duration: 0.8 }, 1.5)
+      .from('#sender-block', { opacity: 0, y: 20, scale: 0.92, duration: 0.8, ease: 'back.out(1.4)' }, 1.7)
+      .from('.corner-ornament', { opacity: 0, scale: 0, stagger: 0.1, duration: 0.6 }, 1.9)
+      .from('.audio-btn',    { opacity: 0, x: -20, duration: 0.5 }, 2.0)
+      .from('.share-btn',    { opacity: 0, x: 20,  duration: 0.5 }, 2.0);
+  }
+
+  /* ============================================================
+     INIT ALL
+  ============================================================ */
+  function initApp() {
+    initThree();
+    initParticles();
+    initFireworks();
+    initCardTilt();
+    initCursor();
+    initAudio();
+    initShare();
+    initAnimations();
+  }
+
+  </script>
+</body>
+</html>
